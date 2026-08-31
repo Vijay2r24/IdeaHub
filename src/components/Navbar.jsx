@@ -1,9 +1,29 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Lightbulb, Sun, Moon, Plus, Home } from 'lucide-react';
+import { Lightbulb, Sun, Moon, Sparkles } from 'lucide-react';
 import Button from './Button';
 import { useTheme } from '../context/ThemeContext';
+
+function AnimatedSubmitIcon({ size = 'sm' }) {
+  const iconSize = size === 'lg' ? 'w-6 h-6' : 'w-4 h-4';
+  return (
+    <motion.div
+      animate={{
+        scale: [1, 1.2, 1],
+        rotate: [0, 12, -12, 0],
+      }}
+      transition={{
+        duration: 2.5,
+        repeat: Infinity,
+        ease: 'easeInOut',
+      }}
+      className="relative flex items-center justify-center shrink-0"
+    >
+      <Sparkles className={`${iconSize} text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]`} />
+    </motion.div>
+  );
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -34,18 +54,7 @@ export default function Navbar() {
               </span>
             </Link>
 
-            <div className="flex items-center gap-2">
-              <Link
-                to="/"
-                className={`hidden sm:block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  location.pathname === '/'
-                    ? 'text-accent-purple bg-accent-purple/10'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-800'
-                }`}
-              >
-                Home
-              </Link>
-
+            <div className="flex items-center gap-3">
               <button
                 onClick={toggleTheme}
                 className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-purple"
@@ -55,8 +64,8 @@ export default function Navbar() {
               </button>
 
               <Link to="/submit">
-                <Button size="sm">
-                  <Plus className="w-4 h-4" />
+                <Button size="sm" className="gap-2 shadow-md shadow-purple-500/20">
+                  <AnimatedSubmitIcon size="sm" />
                   <span className="hidden sm:inline">Submit Idea</span>
                   <span className="sm:hidden">Submit</span>
                 </Button>
@@ -78,14 +87,20 @@ export default function Navbar() {
               location.pathname === '/' ? 'text-accent-purple' : 'text-slate-500'
             }`}
           >
-            <Home className="w-5 h-5" />
-            <span className="text-[10px] font-medium">Home</span>
+            <Lightbulb className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Ideas</span>
           </Link>
 
           <Link to="/submit" className="-mt-5" aria-label="Submit idea">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-r from-accent-purple to-accent-blue flex items-center justify-center shadow-lg shadow-purple-500/30">
-              <Plus className="w-6 h-6 text-white" />
-            </div>
+            <motion.div
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.95 }}
+              animate={{ y: [0, -3, 0] }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-14 h-14 rounded-full bg-gradient-to-r from-accent-purple via-purple-600 to-accent-blue flex items-center justify-center shadow-lg shadow-purple-500/40 border border-white/20"
+            >
+              <AnimatedSubmitIcon size="lg" />
+            </motion.div>
           </Link>
 
           <Link
@@ -94,7 +109,7 @@ export default function Navbar() {
               location.pathname === '/submit' ? 'text-accent-purple' : 'text-slate-500'
             }`}
           >
-            <Lightbulb className="w-5 h-5" />
+            <Sparkles className="w-5 h-5" />
             <span className="text-[10px] font-medium">Share</span>
           </Link>
         </div>

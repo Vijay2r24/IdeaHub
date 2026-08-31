@@ -1,86 +1,77 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Gift } from 'lucide-react';
+import { ArrowRight, Sparkles, Gift, Code2, Zap, Briefcase, Rocket, Settings, Award } from 'lucide-react';
 import Button from '../components/Button';
-import UserSubmittedIdeas from '../components/UserSubmittedIdeas';
-import { useIdeas } from '../hooks/useIdeas';
 
-const FLOATING_CARDS = [
-  { label: 'AI-powered education', x: '10%', y: '15%', delay: 0 },
-  { label: 'Sustainable cities', x: '75%', y: '10%', delay: 1 },
-  { label: 'Future of healthcare', x: '85%', y: '45%', delay: 2 },
-  { label: 'Smart farming', x: '5%', y: '55%', delay: 0.5 },
-  { label: 'Creator economy', x: '70%', y: '70%', delay: 1.5 },
-  { label: 'Community projects', x: '20%', y: '80%', delay: 2.5 },
+const ORBIT_ITEMS = [
+  { icon: Code2, title: 'Technical', desc: 'Code & Systems', color: 'bg-purple-500/10 text-purple-600 dark:text-purple-400', x: '50%', y: '10%' },
+  { icon: Zap, title: 'Non-Technical', desc: 'Creative Concepts', color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400', x: '72%', y: '30%' },
+  { icon: Briefcase, title: 'Business', desc: 'Market & Strategy', color: 'bg-blue-500/10 text-blue-600 dark:text-blue-400', x: '74%', y: '70%' },
+  { icon: Rocket, title: 'Product', desc: 'Features & Apps', color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', x: '50%', y: '88%' },
+  { icon: Settings, title: 'Process', desc: 'Optimization', color: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400', x: '8%', y: '70%' },
+  { icon: Award, title: 'Rewards', desc: 'Z-Cat Prizes', color: 'bg-amber-500/20 text-amber-600 dark:text-amber-400', x: '10%', y: '30%' },
 ];
-
-const ORBIT_NODES = ['AI', 'Education', 'Business', 'Environment', 'Health', 'Creativity'];
 
 function IdeaUniverse() {
   return (
-    <div className="relative w-full aspect-square max-w-lg mx-auto">
-      <div className="absolute inset-0 flex items-center justify-center">
-        <motion.div
-          animate={{ scale: [1, 1.05, 1], opacity: [0.8, 1, 0.8] }}
-          transition={{ duration: 4, repeat: Infinity }}
-          className="w-24 h-24 rounded-full bg-gradient-to-br from-accent-purple to-accent-blue shadow-2xl shadow-purple-500/40 flex items-center justify-center z-10"
-        >
-          <Sparkles className="w-10 h-10 text-white" />
-        </motion.div>
-      </div>
+    <div className="relative w-full aspect-square max-w-lg mx-auto flex items-center justify-center p-4">
+      {/* Background Glow */}
+      <div className="absolute inset-0 bg-gradient-to-tr from-accent-purple/20 via-amber-500/15 to-accent-blue/20 rounded-full blur-3xl" />
 
-      {ORBIT_NODES.map((node, i) => {
-        const angle = (i / ORBIT_NODES.length) * 2 * Math.PI - Math.PI / 2;
-        const radius = 42;
-        const x = 50 + radius * Math.cos(angle);
-        const y = 50 + radius * Math.sin(angle);
+      {/* Central Pulsing Sphere */}
+      <motion.div
+        animate={{ scale: [1, 1.06, 1] }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        className="w-28 h-28 rounded-full bg-gradient-to-br from-accent-purple via-purple-600 to-accent-blue shadow-2xl shadow-purple-500/40 flex flex-col items-center justify-center z-10 text-white text-center p-2"
+      >
+        <Sparkles className="w-8 h-8 text-amber-300 mb-1" />
+        <span className="text-[10px] font-bold tracking-widest uppercase font-display">IDEA HUB</span>
+      </motion.div>
 
-        return (
-          <motion.div
-            key={node}
-            className="absolute"
-            style={{ left: `${x}%`, top: `${y}%`, transform: 'translate(-50%, -50%)' }}
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 3 + i * 0.5, repeat: Infinity, delay: i * 0.3 }}
-          >
-            <div className="px-3 py-1.5 rounded-full glass text-xs font-medium text-navy-900 dark:text-white border border-slate-200/50 dark:border-navy-600/50 shadow-sm whitespace-nowrap">
-              {node}
-            </div>
-          </motion.div>
-        );
-      })}
-
+      {/* Dashed Orbit Ring */}
       <svg className="absolute inset-0 w-full h-full pointer-events-none">
         <defs>
-          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="orbitGradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#7c3aed" />
             <stop offset="100%" stopColor="#3b82f6" />
           </linearGradient>
         </defs>
-        <circle cx="50%" cy="50%" r="42%" fill="none" stroke="url(#gradient)" strokeWidth="1" strokeDasharray="8 8" opacity="0.2" />
+        <circle cx="50%" cy="50%" r="38%" fill="none" stroke="url(#orbitGradient)" strokeWidth="1.5" strokeDasharray="6 6" opacity="0.35" />
       </svg>
 
-      {FLOATING_CARDS.map((card) => (
-        <motion.div
-          key={card.label}
-          className="absolute hidden lg:block"
-          style={{ left: card.x, top: card.y }}
-          animate={{ y: [0, -10, 0] }}
-          transition={{ duration: 5, repeat: Infinity, delay: card.delay }}
-        >
-          <div className="px-3 py-2 rounded-xl glass text-xs font-medium text-slate-600 dark:text-slate-300 border border-slate-200/50 dark:border-navy-600/50 shadow-md max-w-[140px]">
-            {card.label}
-          </div>
-        </motion.div>
-      ))}
+      {/* Vector Icon Nodes with Custom Inner/Outer Orbit Positioning */}
+      {ORBIT_ITEMS.map((item, i) => {
+        const Icon = item.icon;
+
+        return (
+          <motion.div
+            key={item.title}
+            className="absolute z-20"
+            style={{ left: item.x, top: item.y, transform: 'translate(-50%, -50%)' }}
+            animate={{ y: [0, -6, 0] }}
+            transition={{ duration: 3.5, repeat: Infinity, delay: i * 0.4 }}
+          >
+            <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-navy-900/95 border border-slate-200/80 dark:border-navy-700/80 shadow-xl backdrop-blur-md hover:scale-105 transition-transform whitespace-nowrap">
+              <div className={`p-1.5 rounded-xl ${item.color} shrink-0 flex items-center justify-center`}>
+                <Icon className="w-4 h-4" />
+              </div>
+              <div className="text-left">
+                <p className="text-xs font-bold text-navy-900 dark:text-white leading-none font-display">
+                  {item.title}
+                </p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium leading-none mt-1">
+                  {item.desc}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }
 
 export default function Home() {
-  const { getSubmittedIdeas } = useIdeas();
-  const submittedIdeas = getSubmittedIdeas();
-
   return (
     <div>
       {/* Hero */}
@@ -134,67 +125,6 @@ export default function Home() {
               <IdeaUniverse />
             </motion.div>
           </div>
-        </div>
-      </section>
-
-      {/* User Submitted Ideas */}
-      <section className="py-16 md:py-24 bg-slate-50/50 dark:bg-navy-900/30" data-aos="fade-up">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-            data-aos="fade-up"
-          >
-            <motion.span
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="inline-block px-4 py-1.5 rounded-full bg-accent-purple/10 text-accent-purple text-xs font-semibold mb-4"
-            >
-              {submittedIdeas.length} {submittedIdeas.length === 1 ? 'Idea' : 'Ideas'} Submitted
-            </motion.span>
-            <h2 className="text-3xl md:text-4xl font-bold text-navy-900 dark:text-white font-display mb-2">
-              Shared Ideas
-            </h2>
-            <p className="text-slate-500 dark:text-slate-400">
-              Ideas submitted by people like you — reviewed by our team for Z-Cat Money Rewards & Prizes
-            </p>
-          </motion.div>
-
-          <UserSubmittedIdeas ideas={submittedIdeas} />
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-16 md:py-20" data-aos="zoom-in">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-navy-900 to-navy-800 dark:from-navy-800 dark:to-navy-900 relative overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-accent-purple/20 to-accent-blue/20" />
-            <div className="relative">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-semibold mb-4">
-                <Gift className="w-3.5 h-3.5" /> Z-Cat Money Reward / Prize Opportunity
-              </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 font-display">
-                Have an idea worth sharing?
-              </h2>
-              <p className="text-slate-300 mb-8 max-w-lg mx-auto">
-                Thank you for sharing your idea! Our team will review it, and selected ideas may be eligible for a Z-Cat Money Reward / Prize.
-              </p>
-              <Link to="/submit">
-                <Button size="lg">
-                  Submit Your Idea
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
         </div>
       </section>
     </div>

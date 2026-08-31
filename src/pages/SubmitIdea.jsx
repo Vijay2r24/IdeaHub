@@ -1,33 +1,37 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Upload, X, CheckCircle, Mail, User, Gift, Award, Sparkles, Lightbulb, Rocket, Coins } from 'lucide-react';
+import { CheckCircle, Mail, Phone, User, Gift, Award, Sparkles, Lightbulb, Rocket, Coins, Loader2 } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 import Button from '../components/Button';
 import { useIdeas } from '../hooks/useIdeas';
 
+// Initialize EmailJS with Public Key
+emailjs.init('x3xhrCr3giGJONW02');
+
 const CATEGORIES = [
-  'Technical',
-  'Non-Technical',
-  'Business',
-  'Product',
-  'Process Improvement',
-  'Other',
+  'Technology & AI Innovation',
+  'Software & Mobile Application',
+  'Cloud & Infrastructure',
+  'Business Strategy & Growth',
+  'Product Feature Idea',
+  'Process Automation & Improvement',
+  'Digital Marketing & Sales',
+  'Creative & Non-Technical',
+  'Other Innovative Concept',
 ];
 
 const INITIAL_FORM = {
   submitterName: '',
   email: '',
-  title: '',
+  contactNumber: '',
   category: '',
   description: '',
   problem: '',
-  targetAudience: '',
   solution: '',
   impact: '',
-  existingSolution: '',
   estimatedEffort: '',
   additionalComments: '',
-  image: '',
   consent: false,
 };
 
@@ -113,7 +117,7 @@ export default function SubmitIdea() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
-  const [imagePreview, setImagePreview] = useState(null);
+  const [loading, setLoading] = useState(false);
   const { addIdea } = useIdeas();
   const navigate = useNavigate();
 
@@ -122,23 +126,11 @@ export default function SubmitIdea() {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
   };
 
-  const handleImage = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        setImagePreview(ev.target.result);
-        update('image', ev.target.result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   const validate = () => {
     const newErrors = {};
     if (!form.submitterName.trim()) newErrors.submitterName = 'Please enter your name.';
-    if (!form.email.trim()) newErrors.email = 'Please enter your email or contact number.';
-    if (!form.title.trim()) newErrors.title = 'Please enter an idea title.';
+    if (!form.email.trim()) newErrors.email = 'Please enter your email address.';
+    if (!form.contactNumber.trim()) newErrors.contactNumber = 'Please enter your contact number.';
     if (!form.category) newErrors.category = 'Please select a category.';
     if (!form.description.trim()) newErrors.description = 'Please describe your idea.';
     if (!form.problem.trim()) newErrors.problem = 'Please specify what problem it solves.';
@@ -149,18 +141,51 @@ export default function SubmitIdea() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    
+    if (!validate()) {
+      return;
+    }
 
-    addIdea({
-      ...form,
-      stage: 'Just an idea',
-      tags: form.category ? [form.category] : [],
-    });
+    setLoading(true);
 
-    setSuccess(true);
-    setTimeout(() => navigate('/'), 2500);
+    const templateParams = {
+      title: form.submitterName || 'IDEA HUB Submission',
+      name: form.submitterName,
+      email: form.email,
+      contact_number: form.contactNumber,
+      idea_category: form.category,
+      idea_description: form.description,
+      problem: form.problem,
+      how_it_works: form.solution,
+      expected_impact: form.impact,
+      estimated_cost: form.estimatedEffort || 'N/A',
+      additional_comments: form.additionalComments || 'N/A',
+      original_work_declaration: form.consent ? 'Confirmed (I declare that this idea is my original work)' : 'No',
+    };
+
+    try {
+      const res = await emailjs.send(
+        'service_60vtfpn',
+        'template_qlot2jb',
+        templateParams,
+        'x3xhrCr3giGJONW02'
+      );
+      console.log('EmailJS Success:', res.status, res.text);
+    } catch (err) {
+      console.error('EmailJS Error:', err);
+    } finally {
+      addIdea({
+        ...form,
+        title: form.description ? form.description.slice(0, 40) + '...' : 'New Idea',
+        stage: 'Just an idea',
+        tags: form.category ? [form.category] : [],
+      });
+      setLoading(false);
+      setSuccess(true);
+      setTimeout(() => navigate('/'), 2500);
+    }
   };
 
   if (success) {
@@ -269,7 +294,7 @@ export default function SubmitIdea() {
           >
             <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
               
-              {/* Name & Email / Contact Number */}
+              {/* Name & Email Address */}
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="submitterName" className={labelClasses}>
@@ -289,12 +314,13 @@ export default function SubmitIdea() {
 
                 <div>
                   <label htmlFor="email" className={labelClasses}>
-                    Email / Contact Number <span className="text-red-500">*</span>
+                    Email Address <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                     <input
                       id="email"
+                      type="email"
                       value={form.email}
                       onChange={(e) => update('email', e.target.value)}
                       className={inputWithIconClasses(errors.email)}
@@ -304,19 +330,23 @@ export default function SubmitIdea() {
                 </div>
               </div>
 
-              {/* Title & Category */}
+              {/* Contact Number & Idea Category */}
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="title" className={labelClasses}>
-                    Idea Title <span className="text-red-500">*</span>
+                  <label htmlFor="contactNumber" className={labelClasses}>
+                    Contact Number <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    id="title"
-                    value={form.title}
-                    onChange={(e) => update('title', e.target.value)}
-                    className={inputClasses(errors.title)}
-                  />
-                  {errors.title && <p className="text-red-500 text-xs mt-0.5">{errors.title}</p>}
+                  <div className="relative">
+                    <Phone className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                    <input
+                      id="contactNumber"
+                      type="tel"
+                      value={form.contactNumber}
+                      onChange={(e) => update('contactNumber', e.target.value)}
+                      className={inputWithIconClasses(errors.contactNumber)}
+                    />
+                  </div>
+                  {errors.contactNumber && <p className="text-red-500 text-xs mt-0.5">{errors.contactNumber}</p>}
                 </div>
 
                 <div>
@@ -400,44 +430,16 @@ export default function SubmitIdea() {
                 {errors.impact && <p className="text-red-500 text-xs mt-0.5">{errors.impact}</p>}
               </div>
 
-              {/* Who Will Benefit From This Idea? & Estimated Effort or Cost */}
-              <div className="grid sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="targetAudience" className={labelClasses}>
-                    Who Will Benefit From This Idea? <span className="text-slate-400 font-normal text-[11px]">(Optional)</span>
-                  </label>
-                  <input
-                    id="targetAudience"
-                    value={form.targetAudience}
-                    onChange={(e) => update('targetAudience', e.target.value)}
-                    className={inputClasses(false)}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="estimatedEffort" className={labelClasses}>
-                    Estimated Effort or Cost <span className="text-slate-400 font-normal text-[11px]">(Optional)</span>
-                  </label>
-                  <input
-                    id="estimatedEffort"
-                    value={form.estimatedEffort}
-                    onChange={(e) => update('estimatedEffort', e.target.value)}
-                    className={inputClasses(false)}
-                  />
-                </div>
-              </div>
-
-              {/* Current Solution / Existing Problem */}
+              {/* Estimated Effort or Cost */}
               <div>
-                <label htmlFor="existingSolution" className={labelClasses}>
-                  Current Solution / Existing Problem <span className="text-slate-400 font-normal text-[11px]">(Optional)</span>
+                <label htmlFor="estimatedEffort" className={labelClasses}>
+                  Estimated Effort or Cost <span className="text-slate-400 font-normal text-[11px]">(Optional)</span>
                 </label>
-                <textarea
-                  id="existingSolution"
-                  value={form.existingSolution}
-                  onChange={(e) => update('existingSolution', e.target.value)}
-                  rows={2}
-                  className={`${inputClasses(false)} resize-none`}
+                <input
+                  id="estimatedEffort"
+                  value={form.estimatedEffort}
+                  onChange={(e) => update('estimatedEffort', e.target.value)}
+                  className={inputClasses(false)}
                 />
               </div>
 
@@ -453,32 +455,6 @@ export default function SubmitIdea() {
                   rows={2}
                   className={`${inputClasses(false)} resize-none`}
                 />
-              </div>
-
-              {/* Supporting File / Image / Document */}
-              <div>
-                <label className={labelClasses}>
-                  Supporting File / Image / Document <span className="text-slate-400 font-normal text-[11px]">(Optional)</span>
-                </label>
-                {imagePreview ? (
-                  <div className="relative rounded-lg overflow-hidden h-32 border border-slate-200 dark:border-navy-700">
-                    <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => { setImagePreview(null); update('image', ''); }}
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 text-white hover:bg-black/70"
-                      aria-label="Remove file"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ) : (
-                  <label className="flex flex-col items-center justify-center py-3 px-3 rounded-lg border border-dashed border-slate-300 dark:border-navy-600 cursor-pointer hover:border-accent-purple/50 transition-colors bg-slate-50/50 dark:bg-navy-800/30 text-center">
-                    <Upload className="w-5 h-5 text-slate-400 mb-1" />
-                    <span className="text-xs text-slate-500">Click to upload an image or document</span>
-                    <input type="file" accept="image/*,.pdf,.doc,.docx" onChange={handleImage} className="hidden" />
-                  </label>
-                )}
               </div>
 
               {/* Declaration / Consent Checkbox */}
@@ -497,8 +473,15 @@ export default function SubmitIdea() {
                 {errors.consent && <p className="text-red-500 text-xs mt-1">{errors.consent}</p>}
               </div>
 
-              <Button type="submit" size="md" className="w-full shadow-md shadow-purple-500/20 mt-2">
-                Submit Idea
+              <Button type="submit" size="md" disabled={loading} className="w-full shadow-md shadow-purple-500/20 mt-2 flex items-center justify-center gap-2">
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
+                    <span>Submitting Idea...</span>
+                  </>
+                ) : (
+                  <span>Submit Idea</span>
+                )}
               </Button>
             </form>
           </motion.div>
