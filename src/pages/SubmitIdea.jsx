@@ -30,9 +30,7 @@ const INITIAL_FORM = {
   problem: '',
   solution: '',
   impact: '',
-  estimatedEffort: '',
   additionalComments: '',
-  consent: false,
 };
 
 function SubmitIdeaAnimation() {
@@ -136,7 +134,6 @@ export default function SubmitIdea() {
     if (!form.problem.trim()) newErrors.problem = 'Please specify what problem it solves.';
     if (!form.solution.trim()) newErrors.solution = 'Please explain how it will work.';
     if (!form.impact.trim()) newErrors.impact = 'Please enter expected impact / benefits.';
-    if (!form.consent) newErrors.consent = 'You must agree to the declaration / consent.';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -160,9 +157,8 @@ export default function SubmitIdea() {
       problem: form.problem,
       how_it_works: form.solution,
       expected_impact: form.impact,
-      estimated_cost: form.estimatedEffort || 'N/A',
       additional_comments: form.additionalComments || 'N/A',
-      original_work_declaration: form.consent ? 'Confirmed (I declare that this idea is my original work)' : 'No',
+      original_work_declaration: 'Submitted via Idea Hub Form',
     };
 
     try {
@@ -430,19 +426,6 @@ export default function SubmitIdea() {
                 {errors.impact && <p className="text-red-500 text-xs mt-0.5">{errors.impact}</p>}
               </div>
 
-              {/* Estimated Effort or Cost */}
-              <div>
-                <label htmlFor="estimatedEffort" className={labelClasses}>
-                  Estimated Effort or Cost <span className="text-slate-400 font-normal text-[11px]">(Optional)</span>
-                </label>
-                <input
-                  id="estimatedEffort"
-                  value={form.estimatedEffort}
-                  onChange={(e) => update('estimatedEffort', e.target.value)}
-                  className={inputClasses(false)}
-                />
-              </div>
-
               {/* Additional Comments */}
               <div>
                 <label htmlFor="additionalComments" className={labelClasses}>
@@ -455,22 +438,6 @@ export default function SubmitIdea() {
                   rows={2}
                   className={`${inputClasses(false)} resize-none`}
                 />
-              </div>
-
-              {/* Declaration / Consent Checkbox */}
-              <div className="pt-2 border-t border-slate-100 dark:border-navy-800">
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={form.consent}
-                    onChange={(e) => update('consent', e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded text-accent-purple border-slate-300 focus:ring-accent-purple cursor-pointer"
-                  />
-                  <span className="text-xs text-slate-600 dark:text-slate-300 leading-tight">
-                    I declare that this idea is my original work and agree to the team reviewing it for potential <strong className="text-navy-900 dark:text-white">Z-Cat Money Rewards / Prizes</strong>. <span className="text-red-500">*</span>
-                  </span>
-                </label>
-                {errors.consent && <p className="text-red-500 text-xs mt-1">{errors.consent}</p>}
               </div>
 
               <Button type="submit" size="md" disabled={loading} className="w-full shadow-md shadow-purple-500/20 mt-2 flex items-center justify-center gap-2">

@@ -45,13 +45,22 @@ export default function Navbar() {
       >
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
           <div className="flex items-center justify-between h-16">
-            <Link to="/" className="flex items-center gap-2.5 group" aria-label="IDEA HUB Home">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-purple to-accent-blue flex items-center justify-center shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform">
-                <Lightbulb className="w-5 h-5 text-white" />
+            <Link to="/" className="group flex items-center gap-2 flex-shrink-0" aria-label="IDEA HUB Home">
+              <div className="relative">
+                <img
+                  src="/b2y-logo.png"
+                  alt="B2Y Infy Solutions"
+                  className="h-9 w-auto transition-transform duration-300 group-hover:scale-105"
+                />
               </div>
-              <span className="text-lg font-bold text-navy-900 dark:text-white font-display tracking-tight">
-                IDEA HUB
-              </span>
+              <div className="flex flex-col leading-none">
+                <span className="font-bold text-sm sm:text-base tracking-[0.06em] bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                  IDEA HUB
+                </span>
+                <span className="text-sm font-semibold tracking-[0.08em] font-lucida logo_sub mt-0.5" style={{ color: "#ff6247" }}>
+                  you Believe We Achieve
+                </span>
+              </div>
             </Link>
 
             <div className="flex items-center gap-3">

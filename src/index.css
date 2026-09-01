@@ -6,6 +6,9 @@
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
 
+  --color-primary: #2e3192;
+  --color-secondary: #1bffff;
+
   --color-navy-950: #0a0e1a;
   --color-navy-900: #0f1629;
   --color-navy-800: #151d35;
@@ -16,6 +19,21 @@
   --color-accent-cyan: #06b6d4;
   --color-surface-light: #f8fafc;
   --color-surface-dark: #111827;
+}
+
+@font-face {
+  font-family: 'Lucida Unicode Calligraphy';
+  src: url('/fonts/LucidaCalligraphy.ttf') format('truetype'),
+       local('Lucida Unicode Calligraphy'),
+       local('Lucida Calligraphy'),
+       local('LucidaCalligraphy');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-lucida {
+  font-family: 'Lucida Unicode Calligraphy', 'Lucida Calligraphy', 'lucidacalligraphy', cursive, sans-serif;
 }
 
 * {
@@ -133,4 +151,12 @@ body {
 
 .animate-float-slow {
   animation: float 8s ease-in-out 1s infinite;
+}
+
+.logo_sub {
+  color: #ff6247;
+  font-family: 'Lucida Unicode Calligraphy', 'Lucida Calligraphy', 'lucidacalligraphy', cursive, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
