@@ -5,7 +5,6 @@ import 'aos/dist/aos.css';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import ToastContainer from './components/Toast';
 import Home from './pages/Home';
 import SubmitIdea from './pages/SubmitIdea';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -42,7 +41,6 @@ function App() {
         </Routes>
       </main>
       <Footer />
-      <ToastContainer />
     </div>
   );
 }

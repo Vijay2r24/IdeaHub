@@ -1,10 +1,14 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { getItem, setItem, STORAGE_KEYS } from '../utils/storage';
+
+const THEME_KEY = 'ideahub_theme';
 
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => getItem(STORAGE_KEYS.THEME, 'light'));
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem(THEME_KEY) || 'light'; }
+    catch { return 'light'; }
+  });
 
   useEffect(() => {
     const root = document.documentElement;
@@ -13,7 +17,7 @@ export function ThemeProvider({ children }) {
     } else {
       root.classList.remove('dark');
     }
-    setItem(STORAGE_KEYS.THEME, theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch {}
   }, [theme]);
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
